@@ -7,6 +7,7 @@ Sistem, sorumlulukların tam ayrımı (Separation of Concerns) prensibiyle 4 tem
 
 *   **Auth Service:** Kimlik doğrulama ve yetkilendirme (RBAC) süreçlerini yöneten merkezi servis.
 *   **Ingestion Service (The Producer):** Araçlardan gelen yüksek trafikli Socket.io verilerini karşılar. Veriyi doğrudan veritabanına yazmak yerine RabbitMQ üzerine bırakarak sistemin darboğaz (bottleneck) yaşamasını engeller.
+*   **Simulation Service:** Sahadaki gerçek araçları simüle eden, otomatik olarak giriş yapıp anlık rotalar üzerinde hareket verisi üreten test ve demo modülüdür.
 *   **Processor Service (The Consumer):** Kuyruktaki verileri asenkron olarak tüketir. Akıllı veri dağıtımı yapar:
     *   **Hot Data (Redis):** Son konum verilerini milisaniyeler içinde erişim için önbelleğe alır.
     *   **Cold Data (MongoDB):** Geçmiş rota analizi için veriyi kalıcı depolar.
@@ -38,6 +39,15 @@ Proje tamamen containerize edilmiştir. Tüm sistemi tek bir komutla ayağa kald
 
 ```bash
 docker-compose up --build
+```
+
+### 3. Simülasyonu Başlatma (Opsiyonel)
+Sisteme canlı veri göndermek için simülatörü ayrıca çalıştırabilirsiniz:
+
+```bash
+cd simulation
+npm install
+npm run dev
 ```
 
 ### Servis Portları:
