@@ -1,0 +1,65 @@
+services:
+  # --- ALTYAPI (VERİTABANLARI) ---
+  mongodb:
+    image: mongo:latest
+    ports: ["27017:27017"]
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["5672:5672", "15672:15672"]
+
+  redis:
+    image: redis:alpine
+    ports: ["6379:6379"]
+
+  # --- BİZİM SERVİSLERİMİZ ---
+  auth-service:
+    build: ./auth-service
+    ports: ["3001:3001"]
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/logitrack_auth
+      - JWT_SECRET=senin_cok_gizli_anahtarin
+    depends_on:
+      - mongodb
+
+  ingestion-service:
+    build: ./ingestion-service
+    ports: ["3002:3002"]
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - JWT_SECRET=senin_cok_gizli_anahtarin
+    depends_on:
+      - rabbitmq
+
+  processor-service:
+    build: ./processor-service
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/logitrack_processor
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+    depends_on:
+      - mongodb
+      - redis
+      - rabbitmq
+
+  query-service:
+    build: ./query-service
+    ports: ["3004:3004"]
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/logitrack_query
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - mongodb
+      - redis
+
+  client:
+    build: ./client
+    ports: ["3000:3000"]
+    environment:
+      - NEXT_PUBLIC_AUTH_URL=http://localhost:3001
+      - NEXT_PUBLIC_INGESTION_URL=http://localhost:3002
+      - NEXT_PUBLIC_QUERY_URL=http://localhost:3004
+    depends_on:
+      - auth-service
+      - ingestion-service
+      - query-service
